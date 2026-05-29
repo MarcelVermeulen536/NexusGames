@@ -1,0 +1,70 @@
+<h1>Tableau de bord</h1>
+
+<!-- @if / @else if / @else : on gère les 3 cas : chargement, erreur, données. -->
+@if (chargement()) {
+  <p class="muet">Chargement des statistiques…</p>
+} @else if (erreur()) {
+  <p class="message-erreur">{{ erreur() }}</p>
+} @else if (stats(); as s) {
+  <!-- "as s" : on donne le nom "s" au résultat de stats() pour l'utiliser ci-dessous. -->
+
+  <!-- Les cartes de chiffres clés -->
+  <section class="cartes-stats">
+    <div class="carte-stat">
+      <span class="valeur">{{ s.nbJeux }}</span>
+      <span class="libelle">Jeux au catalogue</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">{{ s.nbUtilisateurs }}</span>
+      <span class="libelle">Utilisateurs</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">{{ s.nbEditeurs }}</span>
+      <span class="libelle">Éditeurs</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">{{ s.nbAchats }}</span>
+      <span class="libelle">Achats réalisés</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">{{ s.prixMoyen | number: '1.2-2' }} €</span>
+      <span class="libelle">Prix moyen</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">{{ s.valeurCatalogue | number: '1.2-2' }} €</span>
+      <span class="libelle">Valeur du catalogue</span>
+    </div>
+    <div class="carte-stat">
+      <span class="valeur">
+        @if (s.noteMoyenneGlobale !== null) {
+          ⭐ {{ s.noteMoyenneGlobale | number: '1.1-1' }}
+        } @else {
+          —
+        }
+      </span>
+      <span class="libelle">Note moyenne globale</span>
+    </div>
+  </section>
+
+  <!-- Valeur calculée (computed) : le genre le plus présent. -->
+  @if (genrePrincipal(); as gp) {
+    <p class="info-calculee">
+      🏆 Genre le plus représenté : <strong>{{ gp.genre }}</strong> ({{ gp.nbJeux }} jeux)
+    </p>
+  }
+
+  <!-- Répartition par genre (issue d'un groupBy côté base de données). -->
+  <h2>Répartition des jeux par genre</h2>
+  <div class="repartition">
+    @for (ligne of s.repartitionParGenre; track ligne.genre) {
+      <div class="ligne-genre">
+        <span class="nom-genre">{{ ligne.genre }}</span>
+        <!-- Barre proportionnelle : largeur = nb de jeux du genre / total -->
+        <span class="barre" [style.width.%]="ligne.nbJeux / s.nbJeux * 100"></span>
+        <span class="nb">{{ ligne.nbJeux }}</span>
+      </div>
+    } @empty {
+      <p class="muet">Aucune donnée.</p>
+    }
+  </div>
+}

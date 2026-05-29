@@ -1,0 +1,80 @@
+.retour {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.fiche {
+  background: var(--fond-clair);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 22px;
+}
+
+.entete-fiche {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.entete-fiche h1 {
+  margin: 0;
+}
+
+.pegi {
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.prix {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.form-avis {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  align-items: center;
+}
+
+.form-avis select {
+  width: auto;
+}
+
+.form-avis input[type='text'] {
+  flex: 1;
+  min-width: 200px;
+}
+
+.liste-avis {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.avis {
+  background: #16202c;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.avis-entete {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.avis p {
+  margin: 6px 0 0;
+}

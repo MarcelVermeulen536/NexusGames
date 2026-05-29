@@ -1,0 +1,39 @@
+.form-editeur {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.form-editeur input {
+  width: auto;
+  flex: 1;
+  min-width: 160px;
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--fond-clair);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tableau th,
+.tableau td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.tableau th {
+  background: #16202c;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+.tableau td button {
+  padding: 5px 10px;
+  font-size: 13px;
+}

@@ -1,0 +1,109 @@
+<!-- Lien de retour vers la liste (navigation par routerLink). -->
+<a routerLink="/jeux" class="retour">← Retour aux jeux</a>
+
+@if (chargement()) {
+  <p class="muet">Chargement…</p>
+} @else if (erreur() && !jeu()) {
+  <p class="message-erreur">{{ erreur() }}</p>
+} @else if (jeu(); as j) {
+  <div class="fiche">
+    <div class="entete-fiche">
+      <h1>{{ j.titre }}</h1>
+      <span class="badge pegi">PEGI {{ ageAffiche(j.pegi) }}</span>
+    </div>
+
+    <p class="editeur muet">
+      Édité par <strong>{{ j.editeur.nom }}</strong>
+      @if (j.editeur.pays) {
+        ({{ j.editeur.pays }})
+      }
+      · Sortie le {{ j.dateSortie | date: 'dd/MM/yyyy' }}
+    </p>
+
+    <div class="genres">
+      @for (g of j.genres; track g.genreId) {
+        <span class="badge">{{ g.genre.nom }}</span>
+      }
+    </div>
+
+    @if (j.description) {
+      <p>{{ j.description }}</p>
+    }
+
+    @if (j.configRequise) {
+      <p class="muet"><strong>Configuration requise :</strong> {{ j.configRequise }}</p>
+    }
+
+    <p class="prix">{{ j.prix === 0 ? 'Gratuit' : (j.prix.toFixed(2) + ' €') }}</p>
+
+    <!-- Promotions en cours -->
+    @if (j.promotions.length > 0) {
+      <h2>Promotions</h2>
+      <ul>
+        @for (promo of j.promotions; track promo.id) {
+          <li>
+            -{{ promo.pourcentage }}% du {{ promo.dateDebut | date: 'dd/MM/yyyy' }}
+            au {{ promo.dateFin | date: 'dd/MM/yyyy' }}
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Succès du jeu -->
+    @if (j.succes.length > 0) {
+      <h2>Succès ({{ j.succes.length }})</h2>
+      <ul>
+        @for (s of j.succes; track s.id) {
+          <li><strong>{{ s.nom }}</strong> — <span class="muet">{{ s.description }}</span></li>
+        }
+      </ul>
+    }
+
+    <!-- ===================== AVIS ===================== -->
+    <h2>
+      Avis ({{ avis().length }})
+      @if (noteMoyenne() !== null) {
+        — note moyenne ⭐ {{ noteMoyenne()!.toFixed(1) }}/5
+      }
+    </h2>
+
+    @if (erreur()) {
+      <p class="message-erreur">{{ erreur() }}</p>
+    }
+
+    <!-- Formulaire d'ajout d'avis (formulaire réactif n°2). -->
+    <form class="form-avis" [formGroup]="formAvis" (ngSubmit)="ajouterAvis()">
+      <select formControlName="utilisateurId">
+        <option [ngValue]="null" disabled>— Qui donne son avis ? —</option>
+        @for (u of utilisateurs(); track u.id) {
+          <option [ngValue]="u.id">{{ u.pseudo }}</option>
+        }
+      </select>
+      <select formControlName="note">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <option [ngValue]="n">{{ n }} ⭐</option>
+        }
+      </select>
+      <input type="text" formControlName="commentaire" placeholder="Commentaire (facultatif)" />
+      <button type="submit" [disabled]="formAvis.invalid">Publier</button>
+    </form>
+
+    <!-- Liste des avis existants -->
+    <div class="liste-avis">
+      @for (a of avis(); track a.id) {
+        <div class="avis">
+          <div class="avis-entete">
+            <strong>{{ a.utilisateur.pseudo }}</strong>
+            <span>{{ a.note }} ⭐</span>
+            <span class="muet">{{ a.date | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          @if (a.commentaire) {
+            <p>{{ a.commentaire }}</p>
+          }
+        </div>
+      } @empty {
+        <p class="muet">Aucun avis pour ce jeu pour le moment.</p>
+      }
+    </div>
+  </div>
+}

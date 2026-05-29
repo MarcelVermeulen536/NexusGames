@@ -1,0 +1,46 @@
+/* Styles de la coquille (barre de navigation + zone de contenu). */
+
+.barre-haut {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: #171a21;
+  padding: 0 24px;
+  height: 60px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.navigation {
+  display: flex;
+  gap: 8px;
+}
+
+.navigation a {
+  padding: 8px 14px;
+  border-radius: 4px;
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.navigation a:hover {
+  background: var(--fond-clair);
+  color: #fff;
+}
+
+/* Classe ajoutée automatiquement par routerLinkActive au lien de la page active. */
+.navigation a.actif {
+  background: var(--accent);
+  color: #06121d;
+}
+
+.contenu {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}

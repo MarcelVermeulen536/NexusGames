@@ -1,0 +1,115 @@
+/* ==========================================================================
+   styles.css — STYLES GLOBAUX de l'application (thème sombre type "Steam").
+   Ce fichier s'applique à TOUTE l'appli. Les couleurs sont définies une fois
+   via des "variables CSS" (--xxx) réutilisées partout.
+   ========================================================================== */
+
+:root {
+  --fond: #1b2838; /* fond principal bleu nuit */
+  --fond-clair: #2a475e; /* cartes / panneaux */
+  --fond-clair-2: #34495e;
+  --accent: #66c0f4; /* bleu clair Steam */
+  --accent-vert: #5ba32b; /* vert "acheter" */
+  --texte: #e6e6e6;
+  --texte-doux: #a9b6c2;
+  --danger: #e35d6a;
+  --bordure: #3a536b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: 15px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 14px;
+  background: var(--accent);
+  color: #06121d;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+button:hover {
+  filter: brightness(1.1);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.secondaire {
+  background: var(--fond-clair-2);
+  color: var(--texte);
+}
+button.danger {
+  background: var(--danger);
+  color: #2a0d10;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--bordure);
+  background: #16202c;
+  color: var(--texte);
+  width: 100%;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+h1,
+h2,
+h3 {
+  color: #fff;
+}
+
+/* Petit "badge" (étiquette colorée) réutilisable. */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: var(--fond-clair-2);
+  color: var(--texte-doux);
+  margin-right: 4px;
+}
+
+.message-erreur {
+  background: rgba(227, 93, 106, 0.15);
+  border: 1px solid var(--danger);
+  color: #ffb3ba;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+.muet {
+  color: var(--texte-doux);
+}

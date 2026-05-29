@@ -1,0 +1,53 @@
+{
+  "name": "nexusgames",
+  "version": "0.0.0",
+  "description": "NexusGames - plateforme d'achat de jeux vidéo (Electron + Angular + Prisma + SQLite)",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "ng": "ng",
+    "start": "npm run prisma:generate && npm run db:push && npm run db:seed && npm run build:angular && npm run build:electron && cross-env electron .",
+    "dev": "concurrently -k -n NG,ELECTRON -c blue,green \"ng serve\" \"npm run dev:electron\"",
+    "dev:electron": "wait-on http://localhost:4200 && npm run build:electron && cross-env NG_DEV=1 electron .",
+    "build:angular": "ng build --base-href ./",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "prisma:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "setup": "npm run prisma:generate && npm run db:push && npm run db:seed",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "private": true,
+  "packageManager": "npm@11.11.0",
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.13",
+    "@angular/cli": "^21.2.13",
+    "@angular/compiler-cli": "^21.2.0",
+    "@types/bcryptjs": "^2.4.6",
+    "concurrently": "^10.0.0",
+    "cross-env": "^10.1.0",
+    "electron": "^42.3.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "prisma": "^6.19.3",
+    "tsx": "^4.22.3",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8",
+    "wait-on": "^9.0.10"
+  }
+}

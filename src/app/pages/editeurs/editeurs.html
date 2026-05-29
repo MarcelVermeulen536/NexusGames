@@ -1,0 +1,43 @@
+<h1>Éditeurs</h1>
+
+@if (erreur()) {
+  <p class="message-erreur">{{ erreur() }}</p>
+}
+
+<!-- Formulaire d'ajout d'un éditeur. -->
+<form class="form-editeur" [formGroup]="formulaire" (ngSubmit)="ajouter()">
+  <input type="text" formControlName="nom" placeholder="Nom de l'éditeur *" />
+  <input type="text" formControlName="pays" placeholder="Pays (facultatif)" />
+  <button type="submit" [disabled]="formulaire.invalid">+ Ajouter</button>
+</form>
+
+@if (chargement()) {
+  <p class="muet">Chargement…</p>
+} @else {
+  <table class="tableau">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Pays</th>
+        <th>Nb de jeux</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (editeur of editeurs(); track editeur.id) {
+        <tr>
+          <td>{{ editeur.nom }}</td>
+          <td>{{ editeur.pays ?? '—' }}</td>
+          <td>{{ editeur._count.jeux }}</td>
+          <td>
+            <button class="danger" (click)="supprimer(editeur.id)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="muet">Aucun éditeur.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

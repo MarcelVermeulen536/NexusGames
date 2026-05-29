@@ -1,0 +1,93 @@
+.entete-page {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.outils {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.outils input {
+  width: 280px;
+}
+
+.outils button {
+  white-space: nowrap;
+}
+
+/* --- Formulaire --- */
+.formulaire {
+  background: var(--fond-clair);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.formulaire h2 {
+  margin-top: 0;
+}
+
+.grille-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.champ.large {
+  grid-column: 1 / -1;
+}
+
+.erreur-champ {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.cases-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--texte);
+  font-size: 14px;
+  background: #16202c;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--bordure);
+  width: auto;
+}
+
+.case input {
+  width: auto;
+}
+
+.actions-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* --- Grille des cartes de jeux --- */
+.grille-jeux {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+  .grille-form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,250 @@
+// ============================================================================
+//  schema.prisma — LE PLAN COMPLET DE LA BASE DE DONNÉES DE NEXUSGAMES
+// ----------------------------------------------------------------------------
+//  Prisma lit ce fichier et :
+//    1. crée les tables correspondantes dans SQLite (commande db push) ;
+//    2. génère le "Prisma Client", le code TypeScript qu'on utilise pour
+//       lire/écrire les données sans écrire de SQL à la main.
+//
+//  RAPPEL DE VOCABULAIRE (pour l'oral) :
+//   - "model" = une table (un type de chose : un Jeu, un Utilisateur...).
+//   - chaque ligne d'un model = un enregistrement (un jeu précis).
+//   - "@id" = clé primaire = le numéro unique de chaque ligne (sa carte d'identité).
+//   - "@relation" = lien entre deux tables via une clé étrangère.
+//   - relation 1:N = un parent, plusieurs enfants (un éditeur -> plusieurs jeux).
+//   - relation N:M = plusieurs des deux côtés -> il faut une table intermédiaire
+//     (dite "table de jonction"). Ex : un jeu a plusieurs genres ET un genre
+//     concerne plusieurs jeux.
+//   - "onDelete" = que faire des enfants quand on supprime le parent :
+//        Cascade  = supprimer aussi les enfants (effet domino) ;
+//        Restrict = interdire la suppression tant qu'il reste des enfants.
+// ============================================================================
+
+// Génère le client Prisma (le "traducteur" vers la base).
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Source de données : SQLite, un simple fichier local (exigence du PDF).
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+//  ENUM (type à valeurs fixes) — BONUS du PDF.
+//  Un "enum" est une liste figée de valeurs autorisées. Ici, la classification
+//  d'âge PEGI ne peut valoir QUE l'une de ces 5 valeurs : impossible d'écrire
+//  n'importe quoi. Analogie : un menu déroulant avec un choix limité.
+//  (SQLite ne gère pas les enums "nativement" : Prisma les simule en stockant
+//   du texte contrôlé. À mentionner à l'oral.)
+//  SQL équivalent : une colonne TEXTE avec une contrainte CHECK(... IN (...)).
+// ============================================================================
+enum Pegi {
+  PEGI_3
+  PEGI_7
+  PEGI_12
+  PEGI_16
+  PEGI_18
+}
+
+// ============================================================================
+//  TABLE 1 : Editeur — les sociétés qui éditent les jeux (ex : CD Projekt).
+//  Relation : un éditeur publie PLUSIEURS jeux  => relation 1:N avec Jeu.
+// ============================================================================
+model Editeur {
+  id   Int     @id @default(autoincrement()) // clé primaire auto-incrémentée (1,2,3...)
+  nom  String  @unique // @unique : deux éditeurs ne peuvent pas avoir le même nom
+  pays String? // le "?" rend le champ OPTIONNEL (peut être vide / null)
+
+  // Côté "1" de la relation 1:N : la liste des jeux de cet éditeur.
+  // Ce champ n'est PAS une colonne en base ; c'est un raccourci Prisma pour
+  // récupérer facilement tous les jeux liés (via include).
+  jeux Jeu[]
+}
+
+// ============================================================================
+//  TABLE 2 : Jeu — le catalogue, cœur de la plateforme.
+//  Relations : appartient à 1 Editeur (N:1) ; a plusieurs Genres (N:M) ;
+//  plusieurs Avis, Achats, Succès, Promotions, entrées de Wishlist (1:N).
+// ============================================================================
+model Jeu {
+  id            Int      @id @default(autoincrement())
+  titre         String
+  description   String? // optionnel
+  prix          Float // prix en euros (ex : 59.99)
+  dateSortie    DateTime // date de sortie
+  pegi          Pegi     @default(PEGI_3) // utilise l'enum ci-dessus
+  configRequise String? // configuration PC requise (optionnel)
+
+  // ---- Clé étrangère vers l'éditeur (côté "N" de la relation 1:N) ----
+  editeurId Int // la colonne qui stocke l'id de l'éditeur (clé étrangère)
+  editeur   Editeur @relation(fields: [editeurId], references: [id], onDelete: Restrict)
+  // onDelete: Restrict => on INTERDIT de supprimer un éditeur qui a encore des
+  // jeux (règle métier : on ne perd pas un catalogue par accident).
+
+  // ---- Côtés "liste" des autres relations (raccourcis de lecture) ----
+  genres     JeuGenre[] // N:M vers Genre (via la table de jonction JeuGenre)
+  avis       Avis[] // 1:N : les avis sur ce jeu
+  achats     Achat[] // 1:N : les achats de ce jeu
+  succes     Succes[] // 1:N : les succès définis pour ce jeu
+  promotions Promotion[] // 1:N : les promotions sur ce jeu
+  wishlists  Wishlist[] // N:M vers Utilisateur (via Wishlist)
+}
+
+// ============================================================================
+//  TABLE 3 : Genre — Action, RPG, Aventure, etc.
+//  Relation : N:M avec Jeu (un genre concerne plusieurs jeux).
+// ============================================================================
+model Genre {
+  id  Int    @id @default(autoincrement())
+  nom String @unique
+
+  jeux JeuGenre[] // N:M vers Jeu (via la table de jonction JeuGenre)
+}
+
+// ============================================================================
+//  TABLE 4 : JeuGenre — TABLE DE JONCTION (relation N:M Jeu <-> Genre).
+//  Pourquoi ? Un jeu a plusieurs genres ET un genre a plusieurs jeux. On ne
+//  peut pas représenter ça avec une seule colonne : on crée donc une table
+//  qui stocke les PAIRES (jeuId, genreId). Chaque ligne = "ce jeu a ce genre".
+//  Analogie : la feuille de présence qui relie des élèves et des cours.
+//  SQL équivalent : une table avec deux clés étrangères et une clé primaire
+//  composée PRIMARY KEY (jeuId, genreId).
+// ============================================================================
+model JeuGenre {
+  jeuId   Int
+  genreId Int
+
+  jeu   Jeu   @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  // Cascade : si on supprime un jeu (ou un genre), on supprime aussi les lignes
+  // de liaison correspondantes (sinon elles pointeraient dans le vide).
+
+  // Clé primaire COMPOSÉE : la paire (jeuId, genreId) est unique. Un même jeu
+  // ne peut pas avoir deux fois le même genre.
+  @@id([jeuId, genreId])
+}
+
+// ============================================================================
+//  TABLE 5 : Utilisateur — les comptes joueurs.
+//  Relations : a plusieurs Achats, Avis, entrées de Wishlist, Succès débloqués.
+// ============================================================================
+model Utilisateur {
+  id              Int      @id @default(autoincrement())
+  pseudo          String   @unique
+  email           String   @unique
+  // On ne stocke JAMAIS le mot de passe en clair, mais son "hachage" (résultat
+  // d'une fonction à sens unique, via bcrypt). Voir le dossier oral pour le détail.
+  motDePasseHash  String
+  pays            String? // optionnel
+  dateInscription DateTime @default(now()) // date du jour par défaut
+  enLigne         Boolean  @default(false) // statut en ligne (amis)
+
+  achats          Achat[]
+  avis            Avis[]
+  wishlist        Wishlist[]
+  succesDebloques SuccesDebloque[]
+}
+
+// ============================================================================
+//  TABLE 6 : Achat — la BIBLIOTHÈQUE + l'historique d'achat.
+//  Chaque ligne = "tel utilisateur possède tel jeu, acheté à telle date".
+//  Relation : relie Utilisateur et Jeu (deux clés étrangères).
+//  On lui donne sa propre clé primaire "id" car un achat porte des infos en
+//  plus (date, prix payé) : c'est plus qu'une simple liaison.
+// ============================================================================
+model Achat {
+  id        Int      @id @default(autoincrement())
+  dateAchat DateTime @default(now())
+  prixPaye  Float // prix réellement payé (utile si promo au moment de l'achat)
+
+  utilisateurId Int
+  jeuId         Int
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  jeu           Jeu         @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+
+  // Un joueur ne peut posséder un même jeu qu'UNE fois (pas d'achat en double).
+  @@unique([utilisateurId, jeuId])
+}
+
+// ============================================================================
+//  TABLE 7 : Avis — notes et commentaires des joueurs sur les jeux.
+//  Relation : relie Utilisateur et Jeu (1:N depuis chacun).
+// ============================================================================
+model Avis {
+  id          Int      @id @default(autoincrement())
+  note        Int // note de 1 à 5 (contrôle fait côté application)
+  commentaire String? // optionnel
+  date        DateTime @default(now())
+
+  utilisateurId Int
+  jeuId         Int
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  jeu           Jeu         @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+
+  // Un joueur ne laisse qu'UN avis par jeu.
+  @@unique([utilisateurId, jeuId])
+}
+
+// ============================================================================
+//  TABLE 8 : Wishlist — TABLE DE JONCTION (N:M Utilisateur <-> Jeu).
+//  "Liste de souhaits" : les jeux qu'un joueur veut acheter plus tard.
+//  Pas d'infos en plus à part la date d'ajout -> simple table de jonction
+//  avec clé primaire composée.
+// ============================================================================
+model Wishlist {
+  utilisateurId Int
+  jeuId         Int
+  dateAjout     DateTime @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  jeu         Jeu         @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, jeuId]) // un jeu ne peut être qu'une fois dans la wishlist d'un joueur
+}
+
+// ============================================================================
+//  TABLE 9 : Succes — les succès (achievements) DÉFINIS pour un jeu.
+//  Ex : "Terminer le jeu", "Trouver tous les secrets".
+//  Relation : 1:N depuis Jeu (un jeu a plusieurs succès).
+// ============================================================================
+model Succes {
+  id          Int     @id @default(autoincrement())
+  nom         String
+  description String?
+
+  jeuId Int
+  jeu   Jeu @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+
+  debloquePar SuccesDebloque[] // N:M vers Utilisateur (qui a débloqué ce succès)
+}
+
+// ============================================================================
+//  TABLE 10 : SuccesDebloque — TABLE DE JONCTION (N:M Utilisateur <-> Succes).
+//  "Tel utilisateur a débloqué tel succès, à telle date."
+// ============================================================================
+model SuccesDebloque {
+  utilisateurId Int
+  succesId      Int
+  dateDeblocage DateTime @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  succes      Succes      @relation(fields: [succesId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, succesId])
+}
+
+// ============================================================================
+//  TABLE 11 : Promotion — les soldes sur un jeu.
+//  Relation : 1:N depuis Jeu (un jeu peut avoir plusieurs promos dans le temps).
+// ============================================================================
+model Promotion {
+  id          Int      @id @default(autoincrement())
+  pourcentage Int // réduction en % (ex : 25 pour -25%)
+  dateDebut   DateTime
+  dateFin     DateTime
+
+  jeuId Int
+  jeu   Jeu @relation(fields: [jeuId], references: [id], onDelete: Cascade)
+}

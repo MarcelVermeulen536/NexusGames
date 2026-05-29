@@ -1,0 +1,52 @@
+<!-- Carte d'un jeu. "jeu()" appelle le signal d'entrée pour lire sa valeur. -->
+<article class="carte">
+  <div class="entete">
+    <h3>{{ jeu().titre }}</h3>
+    <span class="badge pegi">PEGI {{ ageAffiche() }}</span>
+  </div>
+
+  <p class="editeur muet">{{ jeu().editeurNom }}</p>
+
+  <!-- @for : on affiche un badge par genre. "track" aide Angular à suivre
+       chaque élément efficacement (obligatoire avec @for). -->
+  <div class="genres">
+    @for (genre of jeu().genres; track genre) {
+      <span class="badge">{{ genre }}</span>
+    }
+  </div>
+
+  <!-- @if / @else : afficher le prix promo s'il y en a un, sinon le prix normal. -->
+  <div class="prix">
+    @if (jeu().promoPourcentage !== null) {
+      <span class="promo-pourcentage">-{{ jeu().promoPourcentage }}%</span>
+      <span class="prix-barre">{{ jeu().prix.toFixed(2) }} €</span>
+      <span class="prix-final">{{ jeu().prixPromo!.toFixed(2) }} €</span>
+    } @else {
+      <span class="prix-final">
+        @if (jeu().prix === 0) {
+          Gratuit
+        } @else {
+          {{ jeu().prix.toFixed(2) }} €
+        }
+      </span>
+    }
+  </div>
+
+  <div class="stats muet">
+    <!-- @if : on n'affiche la note que s'il existe au moins un avis. -->
+    @if (jeu().noteMoyenne !== null) {
+      <span>⭐ {{ jeu().noteMoyenne!.toFixed(1) }}/5 ({{ jeu().nbAvis }} avis)</span>
+    } @else {
+      <span>Aucun avis</span>
+    }
+    <span>· 🛒 {{ jeu().nbAchats }} achats</span>
+    <span>· 📅 {{ jeu().dateSortie | date: 'dd/MM/yyyy' }}</span>
+  </div>
+
+  <!-- Les boutons ÉMETTENT des événements vers le parent via .emit(...). -->
+  <div class="actions">
+    <button (click)="voirDetail.emit(jeu().id)">Détails</button>
+    <button class="secondaire" (click)="modifier.emit(jeu())">Modifier</button>
+    <button class="danger" (click)="supprimer.emit(jeu().id)">Supprimer</button>
+  </div>
+</article>

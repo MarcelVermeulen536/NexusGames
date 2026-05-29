@@ -1,0 +1,66 @@
+.cartes-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.carte-stat {
+  background: var(--fond-clair);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.carte-stat .valeur {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.carte-stat .libelle {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.info-calculee {
+  background: var(--fond-clair);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+
+.repartition {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ligne-genre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nom-genre {
+  width: 90px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.barre {
+  height: 16px;
+  background: var(--accent);
+  border-radius: 4px;
+  min-width: 4px;
+  transition: width 0.3s ease;
+}
+
+.nb {
+  font-weight: 700;
+  color: var(--texte-doux);
+}

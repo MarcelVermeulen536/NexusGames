@@ -1,0 +1,19 @@
+<!-- ==========================================================================
+  La coquille : une barre en haut (logo + liens de navigation) puis la page
+  courante affichée dans <router-outlet>.
+  - routerLink="/jeux" : navigue vers la page des jeux (sans recharger l'appli).
+  - routerLinkActive="actif" : applique la classe "actif" au lien de la page en cours.
+=========================================================================== -->
+<header class="barre-haut">
+  <div class="logo">🎮 NexusGames</div>
+  <nav class="navigation">
+    <a routerLink="/tableau-de-bord" routerLinkActive="actif">Tableau de bord</a>
+    <a routerLink="/jeux" routerLinkActive="actif">Jeux</a>
+    <a routerLink="/editeurs" routerLinkActive="actif">Éditeurs</a>
+  </nav>
+</header>
+
+<main class="contenu">
+  <!-- Angular insère ici la page correspondant à l'adresse courante. -->
+  <router-outlet />
+</main>

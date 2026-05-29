@@ -1,0 +1,22 @@
+// ============================================================================
+//  Configuration TypeScript SPÉCIFIQUE au code Electron (main + preload).
+//  Le renderer (Angular) a sa propre config ; ici on compile UNIQUEMENT
+//  les fichiers du dossier electron/ vers du JavaScript "CommonJS" que
+//  Node.js/Electron savent exécuter directement.
+// ============================================================================
+{
+  "compilerOptions": {
+    "target": "ES2022", // version de JavaScript produite
+    "module": "CommonJS", // format de modules compris par Electron/Node
+    "moduleResolution": "Node", // façon de retrouver les imports
+    "outDir": "../dist-electron", // dossier où atterrit le JS compilé
+    "rootDir": ".", // on part du dossier electron/
+    "strict": true, // TypeScript strict (exigé par le PDF)
+    "esModuleInterop": true, // permet les "import x from ..." propres
+    "skipLibCheck": true, // ne pas revérifier les fichiers des librairies
+    "resolveJsonModule": true, // autorise l'import de fichiers .json
+    "sourceMap": true, // aide au débogage
+    "types": ["node"] // types Node.js (process, __dirname, etc.)
+  },
+  "include": ["**/*.ts"] // tous les .ts du dossier electron/
+}
