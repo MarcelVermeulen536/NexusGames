@@ -111,22 +111,39 @@ export function registerIpcHandlers(): void {
     });
   });
 
-  // -- CRÉER : un nouveau jeu (+ ses genres via la table de jonction). --
+  // -- CRÉER : un nouveau jeu (+ ses genres) dans une TRANSACTION explicite. --
+  //
+  //  TRANSACTION (prisma.$transaction) : garantit que PLUSIEURS opérations
+  //  réussissent TOUTES ENSEMBLE, ou AUCUNE. Sans transaction, si la 2e
+  //  opération échoue (ex : un identifiant de genre invalide), la 1re (le jeu)
+  //  serait DÉJÀ enregistrée : la base se retrouverait dans un état incohérent
+  //  (un jeu sans ses genres). La transaction annule alors tout (rollback).
+  //  Ici, deux opérations enchaînées : (1) créer le jeu, (2) créer ses liens de
+  //  genre dans la table de jonction. "tx" est le client de la transaction :
+  //  toutes les écritures faites avec "tx" forment un seul bloc tout-ou-rien.
   gérer('jeux:create', async (data) => {
     const input = data as JeuInput;
-    return prisma.jeu.create({
-      data: {
-        titre: input.titre,
-        description: input.description ?? null,
-        prix: input.prix,
-        dateSortie: new Date(input.dateSortie),
-        pegi: input.pegi as never, // valeur de l'enum Pegi (ex : "PEGI_16")
-        configRequise: input.configRequise ?? null,
-        editeur: { connect: { id: input.editeurId } },
-        genres: {
-          create: input.genreIds.map((genreId) => ({ genre: { connect: { id: genreId } } })),
+    return prisma.$transaction(async (tx) => {
+      // Opération 1 : créer le jeu (sans les genres pour l'instant).
+      const jeu = await tx.jeu.create({
+        data: {
+          titre: input.titre,
+          description: input.description ?? null,
+          prix: input.prix,
+          dateSortie: new Date(input.dateSortie),
+          pegi: input.pegi as never, // valeur de l'enum Pegi (ex : "PEGI_16")
+          configRequise: input.configRequise ?? null,
+          editeur: { connect: { id: input.editeurId } },
         },
-      },
+      });
+      // Opération 2 : créer les liens vers les genres (relation N:M).
+      if (input.genreIds.length > 0) {
+        await tx.jeuGenre.createMany({
+          data: input.genreIds.map((genreId) => ({ jeuId: jeu.id, genreId })),
+        });
+      }
+      // Si l'une des deux opérations échoue, AUCUNE n'est conservée (rollback).
+      return jeu;
     });
   });
 
